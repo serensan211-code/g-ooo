@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chạm Để Thấu Hiểu</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Quicksand', sans-serif;
+      background: linear-gradient(180deg, #1b3244 0%, #244056 50%, #182c3c 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+    }
+    .card-soft {
+      background: #f4f7fa;
+      color: #1e293b;
+      border-radius: 18px;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .card-soft:active {
+      transform: scale(0.97);
+    }
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(56, 97, 128, 0.9), rgba(40, 72, 98, 0.95));
+      border: 1.5px solid rgba(251, 191, 146, 0.55);
+      border-radius: 22px;
+    }
+    .btn-peach {
+      background: linear-gradient(90deg, #fbd1b7, #f5b895);
+      color: #2b211b;
+    }
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); opacity: 0.75; }
+      50% { transform: scale(1.38); opacity: 1; }
+    }
+    .breathing-circle {
+      animation: breathe 8s infinite ease-in-out;
+    }
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 10px; }
+  </style>
+</head>
+<body class="flex justify-center">
+  <div class="w-full max-w-md min-h-screen flex flex-col justify-between relative pb-20">
+    
+    <!-- HEADER -->
+    <header class="pt-6 px-4 text-center">
+      <div class="flex justify-between items-center mb-1">
+        <span class="text-xs bg-white/10 px-3 py-1 rounded-full text-amber-200" id="pin-status-badge">
+          🔒 Đang khóa bảo mật
+        </span>
+        <button onclick="lockApp()" id="btn-lock-now" class="hidden text-xs bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 px-3 py-1 rounded-full border border-rose-400/30">
+          🔐 Khóa nhanh
+        </button>
+      </div>
+      <h1 class="text-2xl font-bold tracking-wide text-amber-100 mt-2">CHẠM ĐỂ THẤU HIỂU 👆</h1>
+      <p class="text-xs text-slate-200 mt-1">Tăng sự lắng nghe, chia sẻ giữa cha mẹ & con cái</p>
+      <div class="inline-block mt-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] text-amber-100">
+        🔐 Trò chuyện bảo mật bằng mã riêng (PIN)
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main id="app-content" class="px-4 mt-4 flex-1">
+      <!-- TAB: TRANG CHỦ -->
+      <section id="tab-home" class="space-y-4">
+        <div class="hero-banner p-4 flex items-center gap-3 shadow-lg">
+          <div class="w-16 h-16 rounded-2xl bg-sky-100 flex items-center justify-center text-3xl shrink-0 shadow-inner">
+            🤖
+          </div>
+          <div class="flex-1">
+            <div class="text-[11px] text-amber-200 font-semibold">Mình luôn lắng nghe bạn!</div>
+            <h2 class="text-base font-bold text-white leading-tight">TÂM SỰ CÙNG AI</h2>
+            <p class="text-[11px] text-slate-200 mb-2">(Bảo mật mã riêng)</p>
+            <button onclick="openProtectedChat('tam-su')" class="btn-peach text-xs font-bold px-3.5 py-2 rounded-full shadow hover:opacity-95 transition">
+              ▶ Bắt đầu trò chuyện (Nhập mã PIN)
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div onclick="openProtectedChat('tam-su')" class="card-soft p-3 cursor-pointer flex flex-col justify-between">
+            <div class="text-2xl mb-1">💬</div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">1. Tâm sự cùng AI</h3>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Kể chuyện buồn, chuyện gia đình, những điều khó nói.</p>
+            </div>
+          </div>
+
+          <div onclick="openModal('mood')" class="card-soft p-3 cursor-pointer flex flex-col justify-between bg-amber-50">
+            <div class="text-2xl mb-1">😊</div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">2. Hôm nay bạn thế nào?</h3>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Chọn cảm xúc hiện tại để nhận lời động viên phù hợp.</p>
+            </div>
+          </div>
+
+          <div onclick="openProtectedDiary()" class="card-soft p-3 cursor-pointer flex flex-col justify-between">
+            <div class="text-2xl mb-1">📔</div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">3. Nhật ký cảm xúc</h3>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Viết những điều khó chia sẻ và nhìn lại cảm xúc.</p>
+            </div>
+          </div>
+
+          <div onclick="openProtectedChat('go-roi')" class="card-soft p-3 cursor-pointer flex flex-col justify-between bg-amber-50">
+            <div class="text-2xl mb-1">🤝</div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">4. Gỡ rối cùng AI</h3>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Tình huống bất đồng với cha mẹ & gợi ý cách mở lời.</p>
+            </div>
+          </div>
+
+          <div onclick="openModal('affirmation')" class="card-soft p-3 cursor-pointer flex flex-col justify-between bg-amber-50">
+            <div class="text-2xl mb-1">💌</div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">5. Lời nhắn dành cho bạn</h3>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Những câu nói tích cực, lời động viên yêu thương.</p>
+            </div>
+          </div>
+
+          <div onclick="openModal('filter')" class="card-soft p-3 cursor-pointer flex flex-col justify-between">
+            <div class="text-2xl mb-1">🛡️</div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">6. Góc lọc thông tin</h3>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Nhận biết thông tin tiêu cực, phiến diện & bảo vệ tâm trí.</p>
+            </div>
+          </div>
+
+          <div onclick="switchTab('challenge')" class="card-soft p-3 cursor-pointer flex flex-col justify-between bg-amber-50">
+            <div class="text-2xl mb-1">🥰</div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">7. Thử thách yêu thương</h3>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Mỗi ngày một hành động nhỏ gắn kết cùng cha mẹ.</p>
+            </div>
+          </div>
+
+          <div onclick="openModal('calm')" class="card-soft p-3 cursor-pointer flex flex-col justify-between">
+            <div class="text-2xl mb-1">☁️</div>
+            <div>
+              <h3 class="font-bold text-sm text-slate-800">8. Khoảng lặng bình yên</h3>
+              <p class="text-[11px] text-slate-600 mt-0.5 leading-snug">Bài tập hít thở, thư giãn khi có mâu thuẫn.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: TRÒ CHUYỆN AI -->
+      <section id="tab-chat" class="hidden flex flex-col h-[70vh] bg-slate-900/60 rounded-2xl border border-white/15 overflow-hidden">
+        <div class="p-3 bg-slate-800/90 border-b border-white/10 flex justify-between items-center">
+          <div>
+            <h2 class="text-sm font-bold text-amber-200" id="chat-mode-title">💬 Tâm sự cùng AI</h2>
+            <p class="text-[11px] text-slate-300">Cuộc trò chuyện được bảo vệ bởi mã PIN của bạn</p>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="setChatMode('tam-su')" id="btn-mode-tamsu" class="text-[11px] px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold">Tâm sự</button>
+            <button onclick="setChatMode('go-roi')" id="btn-mode-goroi" class="text-[11px] px-2.5 py-1 rounded-lg bg-white/10 text-slate-200">Gỡ rối</button>
+          </div>
+        </div>
+
+        <div id="chat-messages" class="flex-1 p-3 overflow-y-auto space-y-3 text-sm"></div>
+
+        <form onsubmit="sendChatMessage(event)" class="p-2.5 bg-slate-800/90 border-t border-white/10 flex gap-2">
+          <input id="chat-input" type="text" placeholder="Kể cho mình nghe chuyện hôm nay của bạn..." class="flex-1 bg-slate-700/80 text-white text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-300" required />
+          <button type="submit" id="chat-send-btn" class="btn-peach font-bold text-sm px-4 rounded-xl">Gửi</button>
+        </form>
+      </section>
+
+      <!-- TAB: NHẬT KÝ CẢM XÚC -->
+      <section id="tab-diary" class="hidden space-y-3">
+        <div class="card-soft p-4">
+          <h2 class="font-bold text-base text-slate-800 mb-1">📔 Nhật ký cảm xúc riêng tư</h2>
+          <p class="text-xs text-slate-500 mb-3">Chỉ mở được khi nhập đúng mã PIN của bạn.</p>
+          <textarea id="diary-input" rows="3" placeholder="Hôm nay có điều gì làm bạn suy nghĩ hoặc muốn nhắn nhủ với bản thân..." class="w-full p-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-sky-600"></textarea>
+          <button onclick="saveDiary()" class="mt-2 w-full py-2 rounded-xl bg-sky-700 text-white font-bold text-sm hover:bg-sky-800">Lưu vào nhật ký</button>
+        </div>
+        <div id="diary-list" class="space-y-2"></div>
+      </section>
+
+      <!-- TAB: THỬ THÁCH YÊU THƯƠNG -->
+      <section id="tab-challenge" class="hidden space-y-3">
+        <div class="card-soft p-4">
+          <h2 class="font-bold text-base text-slate-800">🏆 Thử thách yêu thương mỗi ngày</h2>
+          <p class="text-xs text-slate-500 mb-3">Đánh dấu những điều nhỏ bé bạn đã làm cùng gia đình hôm nay:</p>
+          <div id="challenge-list" class="space-y-2.5 text-sm"></div>
+        </div>
+      </section>
+
+      <!-- TAB: CÁ NHÂN & ĐỔI MÃ PIN -->
+      <section id="tab-profile" class="hidden space-y-3">
+        <div class="card-soft p-4 space-y-3">
+          <h2 class="font-bold text-base text-slate-800">🔐 Cài đặt bảo mật mã PIN</h2>
+          <p class="text-xs text-slate-600">Mã PIN gồm 4 chữ số giúp giữ bí mật cuộc trò chuyện với AI và Nhật ký cảm xúc của riêng bạn.</p>
+          <div class="flex gap-2">
+            <input id="new-pin-input" type="password" maxlength="4" inputmode="numeric" placeholder="Nhập PIN mới (4 số)" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+            <button onclick="updatePin()" class="px-4 py-2 bg-sky-700 text-white rounded-xl text-sm font-bold">Đổi PIN</button>
+          </div>
+          <button onclick="clearChatHistory()" class="w-full py-2 rounded-xl bg-rose-100 text-rose-700 font-semibold text-xs">
+            🗑️ Xóa toàn bộ lịch sử trò chuyện AI
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- BOTTOM NAVIGATION -->
+    <nav class="fixed bottom-0 w-full max-w-md bg-[#132433]/95 backdrop-blur border-t border-white/10 px-2 py-2 flex justify-around text-[11px]">
+      <button onclick="switchTab('home')" class="nav-btn flex flex-col items-center text-amber-200 font-bold" data-tab="home">
+        <span class="text-lg">🏠</span><span>Trang chủ</span>
+      </button>
+      <button onclick="openProtectedChat('tam-su')" class="nav-btn flex flex-col items-center text-slate-300" data-tab="chat">
+        <span class="text-lg">💬</span><span>Trò chuyện AI 🔒</span>
+      </button>
+      <button onclick="openProtectedDiary()" class="nav-btn flex flex-col items-center text-slate-300" data-tab="diary">
+        <span class="text-lg">📔</span><span>Nhật ký</span>
+      </button>
+      <button onclick="switchTab('challenge')" class="nav-btn flex flex-col items-center text-slate-300" data-tab="challenge">
+        <span class="text-lg">🏆</span><span>Thử thách</span>
+      </button>
+      <button onclick="switchTab('profile')" class="nav-btn flex flex-col items-center text-slate-300" data-tab="profile">
+        <span class="text-lg">👤</span><span>Cá nhân</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- MODAL NHẬP / TẠO MÃ PIN -->
+  <div id="pin-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-2xl max-w-xs w-full p-5 text-center shadow-2xl">
+      <div class="text-3xl mb-2">🔐</div>
+      <h3 id="pin-modal-title" class="font-bold text-lg">Nhập mã PIN riêng tư</h3>
+      <p id="pin-modal-desc" class="text-xs text-slate-500 mt-1 mb-4">Nhập mã PIN 4 số để mở khóa không gian tâm sự.</p>
+      <input id="pin-entry" type="password" maxlength="4" inputmode="numeric" placeholder="••••" class="w-40 text-center tracking-[0.6em] text-2xl font-bold border-2 border-slate-300 rounded-xl py-2 focus:outline-none focus:border-sky-600" />
+      <p id="pin-error" class="text-xs text-rose-600 mt-2 hidden">Mã PIN chưa đúng, bạn thử lại nhé!</p>
+      <div class="flex gap-2 mt-4">
+        <button onclick="closePinModal()" class="flex-1 py-2 rounded-xl bg-slate-200 text-slate-700 font-bold text-sm">Đóng</button>
+        <button onclick="submitPin()" class="flex-1 py-2 rounded-xl bg-sky-700 text-white font-bold text-sm">Xác nhận</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TÍNH NĂNG NHỎ -->
+  <div id="feature-modal" class="hidden fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-white text-slate-800 rounded-2xl max-w-sm w-full p-5 shadow-2xl relative">
+      <button onclick="closeFeatureModal()" class="absolute top-3 right-3 text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      <div id="feature-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    let isUnlocked = false;
+    let pendingAction = null;
+    let chatMode = "tam-su";
+    let chatHistory = JSON.parse(localStorage.getItem("cdth_chat_history") || "[]");
+    let diaries = JSON.parse(localStorage.getItem("cdth_diaries") || "[]");
+    let completedChallenges = JSON.parse(localStorage.getItem("cdth_challenges") || "[]");
+
+    const defaultChallenges = [
+      "Hỏi thăm hôm nay ba mẹ đi làm có mệt không",
+      "Ăn trọn một bữa cơm cùng gia đình mà không cầm điện thoại",
+      "Nói lời cảm ơn hoặc khen một món ăn ba/mẹ nấu",
+      "Chủ động kể cho ba mẹ nghe một chuyện vui ở trường/lớp",
+      "Kiên nhẫn lắng nghe hết câu nói của ba mẹ trước khi giải thích"
+    ];
+
+    function getSavedPin() {
+      return localStorage.getItem("cdth_pin");
+    }
+
+    function requirePin(callback) {
+      if (isUnlocked) {
+        callback();
+        return;
+      }
+      pendingAction = callback;
+      const savedPin = getSavedPin();
+      const title = document.getElementById("pin-modal-title");
+      const desc = document.getElementById("pin-modal-desc");
+      document.getElementById("pin-entry").value = "";
+      document.getElementById("pin-error").classList.add("hidden");
+
+      if (!savedPin) {
+        title.textContent = "Tạo mã PIN bảo mật mới";
+        desc.textContent = "Đặt 4 chữ số bí mật để bảo vệ cuộc trò chuyện & nhật ký của riêng bạn.";
+      } else {
+        title.textContent = "Nhập mã PIN để mở khóa";
+        desc.textContent = "Chỉ khi nhập đúng mã PIN mới xem được nội dung riêng tư.";
+      }
+      document.getElementById("pin-modal").classList.remove("hidden");
+      setTimeout(() => document.getElementById("pin-entry").focus(), 100);
+    }
+
+    function submitPin() {
+      const val = document.getElementById("pin-entry").value.trim();
+      if (!/^\d{4}$/.test(val)) {
+        const err = document.getElementById("pin-error");
+        err.textContent = "Vui lòng nhập đủ 4 chữ số nhé!";
+        err.classList.remove("hidden");
+        return;
+      }
+
+      const savedPin = getSavedPin();
+      if (!savedPin) {
+        localStorage.setItem("cdth_pin", val);
+        unlockSuccess();
+      } else if (val === savedPin) {
+        unlockSuccess();
+      } else {
+        const err = document.getElementById("pin-error");
+        err.textContent = "Mã PIN chưa đúng, bạn kiểm tra lại nha!";
+        err.classList.remove("hidden");
+      }
+    }
+
+    function unlockSuccess() {
+      isUnlocked = true;
+      document.getElementById("pin-modal").classList.add("hidden");
+      document.getElementById("pin-status-badge").textContent = "🔓 Đã mở khóa riêng tư";
+      document.getElementById("btn-lock-now").classList.remove("hidden");
+      if (pendingAction) {
+        const fn = pendingAction;
+        pendingAction = null;
+        fn();
+      }
+    }
+
+    function closePinModal() {
+      document.getElementById("pin-modal").classList.add("hidden");
+      pendingAction = null;
+    }
+
+    function lockApp() {
+      isUnlocked = false;
+      document.getElementById("pin-status-badge").textContent = "🔒 Đang khóa bảo mật";
+      document.getElementById("btn-lock-now").classList.add("hidden");
+      switchTab("home");
+    }
+
+    function updatePin() {
+      const val = document.getElementById("new-pin-input").value.trim();
+      if (!/^\d{4}$/.test(val)) {
+        alert("Mã PIN phải gồm đúng 4 chữ số.");
+        return;
+      }
+      localStorage.setItem("cdth_pin", val);
+      document.getElementById("new-pin-input").value = "";
+      alert("Đã cập nhật mã PIN mới thành công!");
+    }
+
+    function switchTab(tabName) {
+      ["home", "chat", "diary", "challenge", "profile"].forEach((t) => {
+        document.getElementById(`tab-${t}`).classList.add("hidden");
+      });
+      document.getElementById(`tab-${tabName}`).classList.remove("hidden");
+
+      document.querySelectorAll(".nav-btn").forEach((btn) => {
+        if (btn.dataset.tab === tabName) {
+          btn.classList.add("text-amber-200", "font-bold");
+          btn.classList.remove("text-slate-300");
+        } else {
+          btn.classList.remove("text-amber-200", "font-bold");
+          btn.classList.add("text-slate-300");
+        }
+      });
+
+      if (tabName === "challenge") renderChallenges();
+      if (tabName === "diary") renderDiaries();
+    }
+
+    function openProtectedChat(mode) {
+      requirePin(() => {
+        setChatMode(mode);
+        switchTab("chat");
+        renderChatMessages();
+      });
+    }
+
+    function openProtectedDiary() {
+      requirePin(() => {
+        switchTab("diary");
+      });
+    }
+
+    function setChatMode(mode) {
+      chatMode = mode;
+      const title = document.getElementById("chat-mode-title");
+      const btnTamSu = document.getElementById("btn-mode-tamsu");
+      const btnGoRoi = document.getElementById("btn-mode-goroi");
+
+      if (mode === "go-roi") {
+        title.textContent = "🤝 Gỡ rối cùng AI";
+        btnGoRoi.className = "text-[11px] px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold";
+        btnTamSu.className = "text-[11px] px-2.5 py-1 rounded-lg bg-white/10 text-slate-200";
+      } else {
+        title.textContent = "💬 Tâm sự cùng AI";
+        btnTamSu.className = "text-[11px] px-2.5 py-1 rounded-lg bg-amber-400 text-slate-900 font-bold";
+        btnGoRoi.className = "text-[11px] px-2.5 py-1 rounded-lg bg-white/10 text-slate-200";
+      }
+    }
+
+    function renderChatMessages() {
+      const box = document.getElementById("chat-messages");
+      if (chatHistory.length === 0) {
+        chatHistory.push({
+          role: "ai",
+          text: "Chào bạn, mình ở đây rồi nè. Hôm nay ở nhà hay ở trường có chuyện gì làm bạn nặng lòng không? Cứ kể thoải mái với mình nha."
+        });
+        localStorage.setItem("cdth_chat_history", JSON.stringify(chatHistory));
+      }
+
+      box.innerHTML = chatHistory
+        .map((m) => {
+          if (m.role === "user") {
+            return `<div class="flex justify-end"><div class="bg-amber-200 text-slate-900 px-3.5 py-2.5 rounded-2xl rounded-br-sm max-w-[80%] shadow">${escapeHtml(m.text)}</div></div>`;
+          }
+          return `<div class="flex justify-start gap-2 items-end">
+            <div class="w-7 h-7 rounded-full bg-sky-200 flex items-center justify-center text-sm shrink-0">🤖</div>
+            <div class="bg-white text-slate-800 px-3.5 py-2.5 rounded-2xl rounded-bl-sm max-w-[82%] shadow leading-relaxed">${escapeHtml(m.text)}</div>
+          </div>`;
+        })
+        .join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    async function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const sendBtn = document.getElementById("chat-send-btn");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      chatHistory.push({ role: "user", text });
+      localStorage.setItem("cdth_chat_history", JSON.stringify(chatHistory));
+      renderChatMessages();
+
+      const box = document.getElementById("chat-messages");
+      const typingId = "typing-" + Date.now();
+      box.insertAdjacentHTML(
+        "beforeend",
+        `<div id="${typingId}" class="flex justify-start gap-2 items-center text-xs text-amber-200 italic pl-9">Mình đang lắng nghe và suy nghĩ...</div>`
+      );
+      box.scrollTop = box.scrollHeight;
+      sendBtn.disabled = true;
+
+      try {
+        const res = await fetch("/.netlify/functions/chat", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            message: text,
+            mode: chatMode,
+            history: chatHistory.slice(-10)
+          })
+        });
+
+        const data = await res.json();
+        document.getElementById(typingId)?.remove();
+
+        if (!res.ok) {
+          throw new Error(data.error || "Không kết nối được với AI");
+        }
+
+        chatHistory.push({ role: "ai", text: data.reply });
+        localStorage.setItem("cdth_chat_history", JSON.stringify(chatHistory));
+        renderChatMessages();
+      } catch (err) {
+        document.getElementById(typingId)?.remove();
+        chatHistory.push({
+          role: "ai",
+          text: `Mình chưa kết nối được máy chủ AI (${err.message}). Bạn kiểm tra lại biến GEMINI_API_KEY trên Netlify nhé!`
+        });
+        renderChatMessages();
+      } finally {
+        sendBtn.disabled = false;
+      }
+    }
+
+    function clearChatHistory() {
+      if (confirm("Bạn muốn xóa toàn bộ tin nhắn cũ chứ?")) {
+        chatHistory = [];
+        localStorage.removeItem("cdth_chat_history");
+        alert("Đã xóa sạch lịch sử trò chuyện!");
+      }
+    }
+
+    function saveDiary() {
+      const input = document.getElementById("diary-input");
+      const text = input.value.trim();
+      if (!text) return;
+      diaries.unshift({
+        date: new Date().toLocaleString("vi-VN"),
+        text
+      });
+      localStorage.setItem("cdth_diaries", JSON.stringify(diaries));
+      input.value = "";
+      renderDiaries();
+    }
+
+    function renderDiaries() {
+      const list = document.getElementById("diary-list");
+      if (diaries.length === 0) {
+        list.innerHTML = `<p class="text-center text-xs text-slate-300 py-4">Chưa có dòng nhật ký nào. Hãy viết điều đầu tiên nhé!</p>`;
+        return;
+      }
+      list.innerHTML = diaries
+        .map(
+          (d) => `<div class="card-soft p-3.5">
+            <div class="text-[11px] text-sky-700 font-bold mb-1">📅 ${d.date}</div>
+            <p class="text-sm text-slate-700 whitespace-pre-line">${escapeHtml(d.text)}</p>
+          </div>`
+        )
+        .join("");
+    }
+
+    function renderChallenges() {
+      const container = document.getElementById("challenge-list");
+      container.innerHTML = defaultChallenges
+        .map((item, idx) => {
+          const checked = completedChallenges.includes(idx);
+          return `<label class="flex items-start gap-2.5 p-2.5 rounded-xl border ${
+            checked ? "bg-emerald-50 border-emerald-300" : "bg-slate-50 border-slate-200"
+          } cursor-pointer">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleChallenge(${idx})" class="mt-1 accent-emerald-600" />
+            <span class="${checked ? "line-through text-slate-400" : "text-slate-700"}">${item}</span>
+          </label>`;
+        })
+        .join("");
+    }
+
+    function toggleChallenge(idx) {
+      if (completedChallenges.includes(idx)) {
+        completedChallenges = completedChallenges.filter((i) => i !== idx);
+      } else {
+        completedChallenges.push(idx);
+      }
+      localStorage.setItem("cdth_challenges", JSON.stringify(completedChallenges));
+      renderChallenges();
+    }
+
+    function openModal(type) {
+      const body = document.getElementById("feature-modal-body");
+      if (type === "mood") {
+        body.innerHTML = `
+          <h3 class="font-bold text-lg mb-1">😊 Hôm nay bạn thế nào?</h3>
+          <p class="text-xs text-slate-500 mb-3">Chạm vào cảm xúc gần giống bạn nhất lúc này:</p>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <button onclick="showMoodReply('Vui vẻ')" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 font-semibold">😄 Vui vẻ</button>
+            <button onclick="showMoodReply('Buồn bã')" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 font-semibold">😢 Buồn bã</button>
+            <button onclick="showMoodReply('Lo lắng')" class="p-2.5 rounded-xl bg-purple-50 hover:bg-purple-100 font-semibold">😟 Lo lắng</button>
+            <button onclick="showMoodReply('Tức giận')" class="p-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 font-semibold">😠 Tức giận</button>
+            <button onclick="showMoodReply('Cô đơn')" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-semibold">😔 Cô đơn</button>
+            <button onclick="showMoodReply('Áp lực')" class="p-2.5 rounded-xl bg-orange-50 hover:bg-orange-100 font-semibold">😫 Áp lực</button>
+          </div>
+          <div id="mood-reply" class="mt-3 p-3 rounded-xl bg-sky-50 text-xs text-slate-700 hidden leading-relaxed"></div>
+        `;
+      } else if (type === "affirmation") {
+        const quotes = [
+          "Bạn không cần phải hoàn hảo mới xứng đáng được lắng nghe và yêu thương.",
+          "Đôi khi ba mẹ nghiêm khắc chỉ vì chưa biết cách diễn đạt nỗi lo dành cho bạn.",
+          "Mỗi cuộc trò chuyện chân thành đều bắt đầu từ một nhịp thở chậm.",
+          "Cảm xúc của bạn là thật và luôn đáng được trân trọng."
+        ];
+        const randomQuote = quotes[Math.floor(Math.random() * quotes.length)];
+        body.innerHTML = `
+          <div class="text-center py-2">
+            <div class="text-3xl mb-2">💌</div>
+            <h3 class="font-bold text-base mb-2">Lời nhắn dành cho bạn</h3>
+            <p class="p-4 rounded-xl bg-amber-50 text-slate-800 font-semibold text-sm leading-relaxed">"${randomQuote}"</p>
+            <button onclick="openModal('affirmation')" class="mt-3 text-xs text-sky-700 font-bold underline">Xem thông điệp khác</button>
+          </div>
+        `;
+      } else if (type === "filter") {
+        body.innerHTML = `
+          <h3 class="font-bold text-base mb-2">🛡️ Góc lọc thông tin</h3>
+          <p class="text-xs text-slate-600 mb-2">Trước một bài đăng hoặc bình luận tiêu cực trên mạng, hãy thử 3 bước lọc nhanh:</p>
+          <ul class="text-xs space-y-2 text-slate-700 bg-slate-50 p-3 rounded-xl">
+            <li><b>1. Kiểm tra nguồn:</b> Tin này đến từ đâu hay chỉ là lời kể một chiều gây kích động?</li>
+            <li><b>2. Tách cảm xúc:</b> Người viết đang trút giận hay đang chia sẻ giải pháp xây dựng?</li>
+            <li><b>3. Bảo vệ tâm trí:</b> Bạn hoàn toàn có quyền lướt qua và không mang năng lượng xấu về nhà.</li>
+          </ul>
+        `;
+      } else if (type === "calm") {
+        body.innerHTML = `
+          <div class="text-center py-2">
+            <h3 class="font-bold text-base mb-1">☁️ Khoảng lặng bình yên</h3>
+            <p class="text-xs text-slate-500 mb-5">Hít vào 4 giây khi vòng tròn phình to — Thở ra 4 giây khi vòng tròn thu nhỏ</p>
+            <div class="h-32 flex items-center justify-center">
+              <div class="w-20 h-20 rounded-full bg-sky-300/60 border-4 border-sky-500 flex items-center justify-center text-xs font-bold text-sky-900 breathing-circle">
+                Thở chậm
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 mt-3">Bình tĩnh lại một chút rồi mình cùng tìm cách nói chuyện nhé.</p>
+          </div>
+        `;
+      }
+      document.getElementById("feature-modal").classList.remove("hidden");
+    }
+
+    function showMoodReply(mood) {
+      const replies = {
+        "Vui vẻ": "Tuyệt quá! Giữ năng lượng ấm áp này nhé, biết đâu tối nay bạn có thể chia sẻ niềm vui nhỏ này với ba mẹ đó.",
+        "Buồn bã": "Không sao cả, ai cũng có những ngày chùng xuống như vậy. Cho phép bản thân nghỉ ngơi một chút, nếu muốn kể thì nhắn với mình nha.",
+        "Lo lắng": "Khi đầu óc rối bời vì lo lắng, bạn thử viết ra 1 điều nhỏ nhất mình có thể làm ngay lúc này thôi nhé.",
+        "Tức giận": "Cơn giận thường đến khi mình thấy không được tôn trọng hoặc bị hiểu lầm. Hít sâu 3 nhịp trước khi phản ứng để không nói lời làm đau nhau nha.",
+        "Cô đơn": "Cảm giác lạc lõng ngay trong chính ngôi nhà của mình thật sự rất tủi thân. Nhưng bạn không một mình đâu, mình luôn ở đây nghe bạn.",
+        "Áp lực": "Bạn đã cố gắng nhiều rồi. Đừng tự gánh hết mọi kỳ vọng lên vai một mình nữa, cứ chia nhỏ từng bước thôi nhé."
+      };
+      const el = document.getElementById("mood-reply");
+      el.textContent = replies[mood];
+      el.classList.remove("hidden");
+    }
+
+    function closeFeatureModal() {
+      document.getElementById("feature-modal").classList.add("hidden");
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+  </script>
+</body>
+</html>
