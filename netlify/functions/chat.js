@@ -1,20 +1,22 @@
-export async function handler(event) {
-  if (event.httpMethod !== "POST") {
-    return { statusCode: 405, body: "Method Not Allowed" };
+const json = (status, body) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "Content-Type": "application/json" }
+  });
+
+export default async (req) => {
+  if (req.method !== "POST") {
+    return new Response("Method Not Allowed", { status: 405 });
   }
 
   try {
-    const { message, history = [], mode = "tam-su" } = JSON.parse(event.body);
+    const { message, history = [], mode = "tam-su" } = await req.json();
     const apiKey = process.env.GEMINI_API_KEY;
 
     if (!apiKey) {
-      return {
-        statusCode: 500,
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          error: "Chưa gắn GEMINI_API_KEY trong Environment variables của Netlify."
-        })
-      };
+      return json(500, {
+        error: "Chưa gắn GEMINI_API_KEY trong Environment variables của Netlify."
+      });
     }
 
     const modeContext =
@@ -38,11 +40,15 @@ Cách trò chuyện bắt buộc:
       { role: "user", parts: [{ text: message }] }
     ];
 
+    const baseUrl = (
+      process.env.GOOGLE_GEMINI_BASE_URL || "https://generativelanguage.googleapis.com"
+    ).replace(/\/+$/, "");
+
     const response = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`,
+      `${baseUrl}/v1beta/models/gemini-2.5-flash:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents
@@ -59,16 +65,8 @@ Cách trò chuyện bắt buộc:
       data?.candidates?.[0]?.content?.parts?.[0]?.text ||
       "Mình vẫn đang ở đây nghe bạn nè, bạn cứ kể tiếp nhé.";
 
-    return {
-      statusCode: 200,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ reply })
-    };
+    return json(200, { reply });
   } catch (err) {
-    return {
-      statusCode: 500,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ error: err.message })
-    };
+    return json(500, { error: err.message });
   }
-}
+};
